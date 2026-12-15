@@ -7,3 +7,35 @@ models/*.zip
 models/*.pt
 results/
 "@ | Set-Content .gitignore
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyd
+
+# Virtual Environments
+.venv/
+venv/
+env/
+
+# PyTorch and compiled dependencies
+*.dll
+*.lib
+
+# Testing and cache
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+
+# Environment variables
+.env
+.env.*
+
+# IDE
+.idea/
+.vscode/
+
+# OS
+.DS_Store
+Thumbs.db
