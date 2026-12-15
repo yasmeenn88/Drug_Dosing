@@ -1,0 +1,11 @@
+numpy
+scipy
+matplotlib
+pandas
+control
+scikit-fuzzy
+scikit-learn
+torch
+gymnasium
+stable-baselines3
+pytest

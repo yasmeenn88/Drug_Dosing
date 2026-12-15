@@ -1,0 +1,9 @@
+@"
+__pycache__/
+*.pyc
+.venv/
+.idea/
+models/*.zip
+models/*.pt
+results/
+"@ | Set-Content .gitignore
