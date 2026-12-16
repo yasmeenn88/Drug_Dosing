@@ -9,6 +9,17 @@ PID vs. Fuzzy Logic, Neural Network and Reinforcement Learning (PPO) on a simula
 [![Dashboard demo](demo.gif)](UI.mp4)
 
 *Click the preview to open the full video.*
+
+## Poster
+
+[![Project poster](poster.png)](poster.pdf)
+
+*Click the poster to open the PDF.*
+
+## Paper
+
+📄 [Read the full paper (PDF)](paper.pdf)
+
 ## How it works
 
 ```
