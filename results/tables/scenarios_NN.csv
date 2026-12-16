@@ -1,0 +1,6 @@
+Scenario,RMSE,SS_error,Rise_time,Settling_time,Overshoot_%,Oscillations,Max_conc,Time_toxic,Time_warning,Safety_margin,Time_subtherapeutic,Total_dose,Control_jitter
+1_nominal_clean,0.329,0.04,2.4,3.3,1.487,0,3.045,0.0,0.0,2.955,0.0,128.81,0.024
+2_slow_clearance,0.309,0.047,1.9,2.4,2.134,1,3.064,0.0,0.0,2.936,0.0,93.157,0.038
+3_fast_clearance,0.324,0.062,2.4,5.8,2.327,1,3.07,0.0,0.0,2.93,0.0,164.831,0.04
+4_noise_and_delay,0.32,0.11,1.8,12.1,5.994,7,3.18,0.0,0.0,2.82,0.0,129.434,0.101
+5_setpoint_change,0.34,0.069,2.1,33.1,2.374,1,4.095,0.0,0.0,1.905,0.0,155.327,0.052
