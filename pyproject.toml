@@ -4,17 +4,12 @@ version = "0.1.0"
 description = "Add your description here"
 requires-python = ">=3.13"
 dependencies = [
-    "control>=0.10.2",
     "gymnasium>=1.4.0",
     "matplotlib>=3.11.2",
     "numpy>=2.5.5",
     "pandas==2.2.3",
     "pandas-stubs~=2.2.3",
-    "scikit-fuzzy>=0.5.0",
-    "scikit-learn>=1.9.1",
     "scipy>=1.18.1",
-    "stable-baselines3>=2.9.2",
-    "torch>=2.15.0",
 ]
 
 [dependency-groups]
