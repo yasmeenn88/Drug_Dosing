@@ -1,222 +1,106 @@
-# 🧠 CardoCare AI System
+# AI-Assisted Closed-Loop Propofol Dosing
 
-An AI-powered medical assistant that analyzes patient lab reports and answers health questions using Firebase, LangGraph, and Groq LLM.
+PID vs. Fuzzy Logic, Neural Network and Reinforcement Learning (PPO) on a simulated patient, with an independent **Safety Layer**.
 
----
+> ⚠️ **Simulation only. Not for clinical use.** The patient model is simplified, its parameters are assumed, and all patients are synthetic.
 
-## 📁 Project Structure
+## Demo
 
-```
-CardoCare/
-├── app/
-│   ├── main.py                  # FastAPI entry point
-│   ├── api/
-│   │   └── routes.py            # API endpoints (/chat)
-│   ├── graph/
-│   │   └── langgraph_flow.py    # LangGraph routing logic
-│   ├── agents/
-│   │   ├── orchestrator.py      # Intent detection (Groq)
-│   │   ├── medical_agent.py     # Medical report analysis
-│   │   ├── rag_agent.py         # Q&A using Firebase + Vector DB
-│   │   └── appointment_agent.py # Appointment booking (mock)
-│   ├── services/
-│   │   ├── config.py            # Environment variables
-│   │   ├── firebase_service.py  # Firestore read/write
-│   │   └── vector_store.py      # ChromaDB vector search
-│   ├── models/
-│   │   └── schemas.py           # Pydantic data models
-│   └── web_ui/
-│       └── simple_chat.py       # Streamlit chat interface
-├── app/services/
-│   └── firebase_key.json        # Firebase service account key (don't share!)
-├── .env                         # Environment variables
-└── requirements.txt             # Python dependencies
-```
+[![Dashboard demo](demo.gif)](UI.mp4)
 
----
+*Preview at 2× speed. Click it to open the full video.*
 
-## ⚙️ How It Works
+## How it works
 
 ```
-User Message (Streamlit)
-        ↓
-    FastAPI /chat
-        ↓
-  Orchestrator Agent  →  Detects intent using Groq LLM
-        ↓
-   ┌────────────────────────────────┐
-   │                                │
-analyze_report               ask_question
-   │                                │
-Medical Agent              RAG Agent
-(loads Firebase data,      (loads Firebase data,
- analyzes with Groq)        searches vector DB,
-                            answers with Groq)
-   │                                │
-   └──────────┬─────────────────────┘
-              ↓
-        book_appointment
-              │
-    Appointment Agent
-    (returns available slots)
-              ↓
-        FastAPI Response
-              ↓
-    Streamlit Chat UI
+Target → Controller → [Safety Layer] → Pump (0–10 mg/min) → Patient (2-compartment PK)
+              ↑                                                   │
+              └──── Sensor (noise + delay + optional freeze) ←────┘
 ```
 
----
+The goal is to hold blood concentration at **3 µg/mL** (toxic limit: **6**). The controller never sees the true concentration, only a noisy, delayed measurement.
 
-## 🔧 Environment Variables (.env)
-
-Create a `.env` file in the root directory:
-
-```env
-ENV=dev
-MOCK_MODE=false
-
-# Groq AI
-GROQ_API_KEY=your_groq_api_key_here
-GROQ_MODEL=llama-3.3-70b-versatile
-
-# Firebase
-FIREBASE_PROJECT_ID=your_project_id
-FIREBASE_PRIVATE_KEY=your_private_key
-FIREBASE_CLIENT_EMAIL=your_client_email
-
-# Vector DB
-VECTOR_DB_PATH=./chroma_db
-
-# Cache
-CACHE_TTL=300
-```
-
----
-
-## 🔥 Firebase Setup
-
-1. Go to [Firebase Console](https://console.firebase.google.com)
-2. Create a Firestore database (default mode)
-3. Go to **Project Settings → Service Accounts**
-4. Click **Generate new private key** → download the JSON file
-5. Place it at: `app/services/firebase_key.json`
-
-### Firestore Data Structure
-
-Collection: `reports`
-
-```
-reports/
-└── report1
-    ├── user_id: "1"           (string)
-    ├── lab_report: "..."      (string)  ← the medical report text
-    └── processed: false       (boolean)
-```
-
-> ⚠️ To add a new report via Python script:
-
-```bash
-python -c "
-import firebase_admin
-from firebase_admin import credentials, firestore
-
-cred = credentials.Certificate('app/services/firebase_key.json')
-firebase_admin.initialize_app(cred)
-db = firestore.client(database_id='(default)')
-
-db.collection('reports').document('report1').set({
-    'user_id': '1',
-    'lab_report': 'your report text here',
-    'processed': False
-})
-print('Done!')
-"
-```
-
----
-
-## 🚀 How to Run
-
-### 1. Activate virtual environment
-
-```bash
-cd C:\Users\YourName\PycharmProjects\CardoCare
-.venv\Scripts\activate
-```
-
-### 2. Install dependencies (first time only)
-
-```bash
-pip install -r requirements.txt
-```
-
-### 3. Start FastAPI server
-
-```bash
-python -m uvicorn app.main:app
-```
-
-> With auto-reload (development):
-> ```bash
-> python -m uvicorn app.main:app --reload
-> ```
-
-### 4. Start Streamlit UI (new terminal)
-
-```bash
-streamlit run app/web_ui/simple_chat.py
-```
-
-### 5. Open the app
-
-- **Chat UI:** http://localhost:8501
-- **API docs:** http://127.0.0.1:8000/docs
-
----
-
-## 🧪 Example Questions to Test
-
-| Question | Expected Agent |
+| Controller | Description |
 |---|---|
-| "what does my blood test show?" | Medical Agent |
-| "analyze my CBC report" | Medical Agent |
-| "can you suggest vitamins based on my report?" | RAG Agent |
-| "what are my hemoglobin levels?" | RAG Agent |
-| "I want to book an appointment" | Appointment Agent |
-| "I need to see a cardiologist" | Appointment Agent |
+| PID | Anti-windup and filtered derivative, tuned with differential evolution |
+| Fuzzy | Incremental Mamdani, 25 rules, tuned with the same optimizer and cost |
+| Neural Network | MLP trained by imitating a privileged teacher (DAgger) |
+| RL | PPO agent with a safety-first reward |
+| Safety Layer | Model-based dose cap and frozen-sensor detection, wraps any controller |
 
----
+The fuzzy controller, neural network, PPO and differential evolution are written from scratch in NumPy.
 
-## 🛠️ Tech Stack
+## Results
 
-| Layer | Technology |
-|---|---|
-| API | FastAPI |
-| AI Orchestration | LangGraph |
-| LLM | Groq (llama-3.3-70b-versatile) |
-| Database | Firebase Firestore |
-| Vector Search | ChromaDB |
-| UI | Streamlit |
-| Language | Python 3.13 |
+### Normal operation (100 random patients, ±30%)
 
----
+| Controller (tuned / trained) | RMSE (µg/mL) | Settling time (min) | Overshoot (%) | Control jitter (mg/min) |
+|---|---|---|---|---|
+| PID | **0.31** | **3.18** | 3.80 | 0.32 |
+| Fuzzy | 0.48 | 5.50 | 3.52 | 0.09 |
+| Neural Network | **0.31** | 3.27 | 2.80 | **0.04** |
+| RL (PPO) | 0.52 | 22.71 | **2.28** | 0.10 |
 
-## ⚠️ Important Notes
+No controller exceeded the toxic limit.
 
-- **Never share** `firebase_key.json` or `.env` — add them to `.gitignore`
-- The `processed` field in Firestore is no longer used to block reads — all reports are always accessible
-- ChromaDB runs in-memory (data resets on server restart) due to Windows Application Control restrictions
-- Always use `python -m uvicorn` instead of `uvicorn` directly on Windows with strict security policies
+### Sensor freeze (40 unseen cases)
 
----
+| Controller | Toxic cases without → with layer | Worst concentration without → with layer |
+|---|---|---|
+| PID | 3 → 0 | 9.49 → 4.35 |
+| Fuzzy | 8 → 0 | 10.16 → 5.55 |
+| Neural Network | 3 → 0 | 8.76 → 4.10 |
+| RL (PPO) | 0 → 0 | 4.47 → 4.03 |
 
-## 📝 .gitignore (recommended)
+The Safety Layer left the normal-operation metrics unchanged.
+
+## Getting started
+
+Requires Python 3.13+ and [uv](https://docs.astral.sh/uv/). Run all commands from the project root.
+
+```bash
+git clone https://github.com/yasmeenn88/Drug_Dosing.git
+cd Drug_Dosing
+uv sync
+uv run app/server.py          # dashboard at http://127.0.0.1:8765
+```
+
+To use another port: `uv run app/server.py 8123`
+
+### Reproduce the experiments
+
+Trained models are included in `models/`, so training is optional.
+
+```bash
+uv run main.py                      # 5 scenarios + Monte Carlo
+uv run stress_test.py               # stress scenarios
+uv run safety_test.py               # with vs. without the Safety Layer
+uv run safety_generalization.py     # 40 unseen sensor-freeze cases
+uv run make_figures.py              # figures
+uv run python -m pytest -v          # tests
+```
+
+Retraining overwrites the files in `models/`:
+
+```bash
+uv run tune_controllers.py
+uv run train_nn.py
+uv run train_rl.py
+```
+
+## Project structure
 
 ```
-.env
-app/services/firebase_key.json
-__pycache__/
-.venv/
-chroma_db/
-*.pyc
+app/          dashboard (Python standard library + HTML/JS)
+src/          patient model, controllers, evaluation, utilities
+scenarios/    standard and stress scenarios
+models/       trained NN and RL weights
+tests/        unit tests
 ```
+
+## Limitations
+
+- Safety Layer settings were chosen after observing failures, which is why it was also tested on unseen cases.
+- The layer detects only a frozen sensor, not drift or bias, and cannot prevent delay-driven overshoot.
+- NN and RL were trained on randomized conditions, while PID and Fuzzy were tuned on fixed sensor conditions.
+- RL results vary between training runs and machines.
